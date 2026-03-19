@@ -75,6 +75,42 @@ table.rg-table tr td.rg-reference a:before {
     content: "\2196";
 }
 
+table.rg-table tr td.rg-step-critical {
+    background:
+        linear-gradient(90deg, color-mix(in srgb, var(--rg-table-accent-colour) 14%, transparent), transparent 28%);
+}
+
+table.rg-table tr td .rg-step-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+table.rg-table tr td .rg-step-duration,
+table.rg-table tr td .rg-step-criticality,
+table.rg-table tr td .rg-step-slack {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.8em;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+table.rg-table tr td .rg-step-duration {
+    background-color: #f4f1e8;
+}
+
+table.rg-table tr td .rg-step-criticality {
+    background-color: color-mix(in srgb, var(--rg-table-accent-colour) 16%, white);
+    color: color-mix(in srgb, var(--rg-table-normal-colour) 80%, black);
+}
+
+table.rg-table tr td .rg-step-slack {
+    background-color: #eef3e5;
+}
+
 table.rg-table tr td.rg-sub-recipe-header {
     background-color: var(--rg-table-normal-colour);
     color: var(--rg-table-inverted-fg-colour);
