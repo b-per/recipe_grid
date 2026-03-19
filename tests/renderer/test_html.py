@@ -33,6 +33,7 @@ from recipe_grid.renderer.html import (
     render_table,
     render_recipe_tree,
 )
+from recipe_grid.scheduling import compute_node_timings
 
 
 class TestT:
@@ -273,6 +274,22 @@ def test_render_step() -> None:
     assert render_step(Step(SVS("fry"), (Ingredient(SVS("spam")),))) == "fry"
 
 
+def test_render_step_with_timing_metadata() -> None:
+    vegetables = Step(SVS("roast 25 min"), (Ingredient(SVS("veg")),))
+    chicken = Step(SVS("pan-fry 3-5 min per side"), (Ingredient(SVS("chicken")),))
+    serve = Step(SVS("serve"), (vegetables, chicken))
+
+    timings = compute_node_timings(serve)
+
+    assert render_step(chicken, timings[chicken]) == (
+        'pan-fry 3-5 min per side'
+        '<div class="rg-step-meta">'
+        '<span class="rg-step-duration">est. 10 min</span>'
+        '<span class="rg-step-slack">start up to 15 min later</span>'
+        "</div>"
+    )
+
+
 def test_render_sub_recipe_header() -> None:
     assert (
         render_sub_recipe_header(SubRecipe(Ingredient(SVS("spam")), (SVS("foo"),)))
@@ -463,3 +480,14 @@ class TestRenderRecipeTree:
             "  </tr>\n"
             "</table>"
         )
+
+    def test_timing_hints_for_non_critical_branch(self) -> None:
+        vegetables = Step(SVS("roast 25 min"), (Ingredient(SVS("veg")),))
+        chicken = Step(SVS("pan-fry 3-5 min per side"), (Ingredient(SVS("chicken")),))
+        html = render_recipe_tree(Step(SVS("serve"), (vegetables, chicken)))
+
+        assert '<span class="rg-step-duration">est. 25 min</span>' in html
+        assert '<span class="rg-step-criticality">critical path</span>' in html
+        assert '<span class="rg-step-duration">est. 10 min</span>' in html
+        assert '<span class="rg-step-slack">start up to 15 min later</span>' in html
+        assert 'class="rg-step rg-step-critical' in html

@@ -17,6 +17,11 @@ These recipes have several advantages over traditional recipe descriptions:
 * Opportunities to reorder steps or do them in parallel (or not!) are easy to
   spot while still providing a suggested order.
 
+This fork adds timing-aware rendering on top of the original layout. When step
+descriptions contain phrases like ``25 min`` or ``3-5 min per side``, the HTML
+renderer infers an estimated duration, highlights the critical path and adds
+slack hints such as "start up to 15 min later" for non-critical branches.
+
 Recipes are described in Markdown files using a convenient to write recipe
 description language. For example, the recipe above was generated from the
 following Markdown:
@@ -101,6 +106,9 @@ recipe description language. Key improvements include:
     * Improved readability
     * Includes mouseover unit conversions
     * Native serving counts and applied scaling more clearly indicated
+    * This fork additionally infers simple timings from step descriptions and
+      annotates the rendered table with estimated durations, critical-path
+      labels and branch slack hints
 * Better static sites
     * Links to alternative scaling of recipes
     * Browse without selecting a scale

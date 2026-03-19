@@ -101,7 +101,7 @@ generator) is given below:
 
 """  # noqa: E501
 
-from typing import cast, Optional, MutableMapping, List, Union, Tuple
+from typing import cast, Optional, MutableMapping, Mapping, List, Union, Tuple
 
 import re
 
@@ -132,6 +132,12 @@ from recipe_grid.recipe import (
 )
 
 from recipe_grid.renderer.recipe_to_table import recipe_tree_to_table
+from recipe_grid.scheduling import (
+    NodeTiming,
+    compute_node_timings,
+    format_duration,
+    infer_step_duration,
+)
 
 
 def t(tag: str, body: Optional[str] = None, **attrs: str) -> str:
@@ -316,8 +322,28 @@ def render_reference(reference: Reference, id_prefix: str) -> str:
     )
 
 
-def render_step(step: Step) -> str:
-    return render_scaled_value_string(step.description)
+def render_step(step: Step, timing: Optional[NodeTiming] = None) -> str:
+    description = render_scaled_value_string(step.description)
+    duration = infer_step_duration(step)
+    if duration is None or timing is None:
+        return description
+
+    badges = [
+        t("span", f"est. {format_duration(duration.minutes)}", class_="rg-step-duration")
+    ]
+
+    if timing.is_critical:
+        badges.append(t("span", "critical path", class_="rg-step-criticality"))
+    elif timing.slack > 0:
+        badges.append(
+            t(
+                "span",
+                f"start up to {format_duration(timing.slack)} later",
+                class_="rg-step-slack",
+            )
+        )
+
+    return description + t("div", "".join(badges), class_="rg-step-meta")
 
 
 def render_sub_recipe_header(sub_recipe: SubRecipe) -> str:
@@ -339,7 +365,11 @@ def render_sub_recipe_outputs(sub_recipe: SubRecipe, id_prefix: str) -> str:
     )
 
 
-def render_cell(cell: Cell[RecipeTreeNode], id_prefix: str = "sub-recipe-") -> str:
+def render_cell(
+    cell: Cell[RecipeTreeNode],
+    id_prefix: str = "sub-recipe-",
+    timings: Optional[Mapping[RecipeTreeNode, NodeTiming]] = None,
+) -> str:
     spans: MutableMapping[str, str] = {}
     if cell.columns != 1:
         spans["colspan"] = str(cell.columns)
@@ -357,7 +387,11 @@ def render_cell(cell: Cell[RecipeTreeNode], id_prefix: str = "sub-recipe-") -> s
         body = render_reference(cell.value, id_prefix)
     elif isinstance(cell.value, Step):
         class_names.append("rg-step")
-        body = render_step(cell.value)
+        timing = timings.get(cell.value) if timings is not None else None
+        duration = infer_step_duration(cell.value)
+        if duration is not None and timing is not None and timing.is_critical:
+            class_names.append("rg-step-critical")
+        body = render_step(cell.value, timing)
     elif isinstance(cell.value, SubRecipe):
         if len(cell.value.output_names) == 1:
             class_names.append("rg-sub-recipe-header")
@@ -378,6 +412,7 @@ def render_table(
     table: Table[RecipeTreeNode],
     id: Optional[str] = None,
     id_prefix: str = "sub-recipe-",
+    timings: Optional[Mapping[RecipeTreeNode, NodeTiming]] = None,
 ) -> str:
     """
     Renders a recipe grid table as HTML.
@@ -391,7 +426,7 @@ def render_table(
             t(
                 "tr",
                 "\n".join(
-                    render_cell(cell, id_prefix)
+                    render_cell(cell, id_prefix, timings)
                     for cell in row_cells
                     if isinstance(cell, Cell)
                 ),
@@ -419,4 +454,9 @@ def render_recipe_tree(
     if isinstance(recipe_tree, SubRecipe) and len(recipe_tree.output_names) == 1:
         id = generate_subrecipe_output_id(recipe_tree, 0, id_prefix)
 
-    return render_table(recipe_tree_to_table(recipe_tree), id, id_prefix)
+    return render_table(
+        recipe_tree_to_table(recipe_tree),
+        id,
+        id_prefix,
+        compute_node_timings(recipe_tree),
+    )
