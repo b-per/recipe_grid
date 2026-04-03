@@ -45,6 +45,9 @@ def test_all_units_regex_literal() -> None:
         ("kg", "lb", 1000.0 / 453.59237),
         # Using alternative names
         ("kilos", "grams", 1000),
+        # Metric volume aliases
+        ("cl", "ml", 10),
+        ("ml", "cl", Fraction(1, 10)),
     ],
 )
 def test_convert_between(from_unit: str, to_unit: str, exp: Number) -> None:
