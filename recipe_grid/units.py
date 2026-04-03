@@ -250,6 +250,10 @@ UNIT_SYSTEM = UnitSystem(
                 # Metric
                 Unit(("l", "litre")),
                 Unit(
+                    ("cl", "centiliter", "centiliters", "centilitre", "centilitres"),
+                    Definition(Fraction(1, 100), "l"),
+                ),
+                Unit(
                     ("ml", "mill", "mills", "milliliter", "milliliters"),
                     Definition(Fraction(1, 1000), "l"),
                 ),

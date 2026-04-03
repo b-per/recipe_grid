@@ -263,7 +263,9 @@ class TestRecipeCompiler:
         ]
 
     def test_ingredient_compilation(self) -> None:
-        assert compile(["500g spam\n2 eggs\n1 kg foo\n1 can of dog food\nheat"]) == [
+        assert compile(
+            ["500g spam\n2 eggs\n1 kg foo\n50 cl milk\n1 can of dog food\nheat"]
+        ) == [
             Recipe(
                 (
                     # With unit
@@ -284,6 +286,13 @@ class TestRecipeCompiler:
                             SVS("foo"), Quantity(1.0, "kg", value_unit_spacing=" ")
                         ),
                         (SVS("foo"),),
+                        False,
+                    ),
+                    SubRecipe(
+                        Ingredient(
+                            SVS("milk"), Quantity(50.0, "cl", value_unit_spacing=" ")
+                        ),
+                        (SVS("milk"),),
                         False,
                     ),
                     # With spacing between number and unit

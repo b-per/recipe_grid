@@ -467,6 +467,18 @@ from recipe_grid.parser.ast import (
             ),
         ),
         (
+            "50 cl milk",
+            Recipe(
+                [
+                    Stmt(
+                        Reference(
+                            String("milk"), Quantity(0, 50, String("cl"), " ", "")
+                        )
+                    )
+                ]
+            ),
+        ),
+        (
             "1 2/3 kg spam",
             Recipe(
                 [
